@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'accounts',
 ]
 
 MIDDLEWARE = [
@@ -66,7 +67,6 @@ TEMPLATES = [
     },
 ]
 
-   
 WSGI_APPLICATION = 'schoolhub_backend.wsgi.application'
 
 
@@ -82,7 +82,6 @@ DATABASES = {
         'PORT': '5432',
     }
 }
-
 
 
 # Password validation
@@ -130,3 +129,8 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+
+# Custom User model
+# Tells Django to use accounts.User instead of its built-in User model
+AUTH_USER_MODEL = 'accounts.User'
