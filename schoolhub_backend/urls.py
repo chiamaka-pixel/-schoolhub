@@ -5,6 +5,7 @@ from schools.views import SchoolViewSet
 from academics.views import (
     AcademicLevelViewSet, AcademicSessionViewSet,
     TermViewSet, ClassViewSet, SubjectViewSet,
+    EnrollmentViewSet, ResultViewSet, AttendanceViewSet,
 )
 from students.views import StudentViewSet
 from staff.views import TeacherViewSet
@@ -16,6 +17,9 @@ router.register('sessions', AcademicSessionViewSet)
 router.register('terms', TermViewSet)
 router.register('classes', ClassViewSet)
 router.register('subjects', SubjectViewSet)
+router.register('enrollments', EnrollmentViewSet)
+router.register('results', ResultViewSet)
+router.register('attendance', AttendanceViewSet)
 router.register('students', StudentViewSet)
 router.register('teachers', TeacherViewSet)
 

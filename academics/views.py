@@ -1,8 +1,12 @@
 from rest_framework import viewsets
-from .models import AcademicLevel, AcademicSession, Term, Class, Subject
+from .models import (
+    AcademicLevel, AcademicSession, Term, Class, Subject,
+    Enrollment, Result, Attendance,
+)
 from .serializers import (
     AcademicLevelSerializer, AcademicSessionSerializer,
     TermSerializer, ClassSerializer, SubjectSerializer,
+    EnrollmentSerializer, ResultSerializer, AttendanceSerializer,
 )
 
 
@@ -29,3 +33,18 @@ class ClassViewSet(viewsets.ModelViewSet):
 class SubjectViewSet(viewsets.ModelViewSet):
     queryset = Subject.objects.all()
     serializer_class = SubjectSerializer
+
+
+class EnrollmentViewSet(viewsets.ModelViewSet):
+    queryset = Enrollment.objects.all()
+    serializer_class = EnrollmentSerializer
+
+
+class ResultViewSet(viewsets.ModelViewSet):
+    queryset = Result.objects.all()
+    serializer_class = ResultSerializer
+
+
+class AttendanceViewSet(viewsets.ModelViewSet):
+    queryset = Attendance.objects.all()
+    serializer_class = AttendanceSerializer

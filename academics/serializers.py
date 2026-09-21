@@ -1,5 +1,8 @@
 from rest_framework import serializers
-from .models import AcademicLevel, AcademicSession, Term, Class, Subject
+from .models import (
+    AcademicLevel, AcademicSession, Term, Class, Subject,
+    Enrollment, Result, Attendance,
+)
 
 
 class AcademicLevelSerializer(serializers.ModelSerializer):
@@ -29,4 +32,24 @@ class ClassSerializer(serializers.ModelSerializer):
 class SubjectSerializer(serializers.ModelSerializer):
     class Meta:
         model = Subject
+        fields = '__all__'
+
+
+class EnrollmentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Enrollment
+        fields = '__all__'
+
+
+class ResultSerializer(serializers.ModelSerializer):
+    total_score = serializers.ReadOnlyField()
+
+    class Meta:
+        model = Result
+        fields = '__all__'
+
+
+class AttendanceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Attendance
         fields = '__all__'
