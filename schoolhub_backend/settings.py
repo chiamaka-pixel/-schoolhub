@@ -139,3 +139,9 @@ MAILERS = {
 # Custom User model
 # Tells Django to use accounts.User instead of its built-in User model
 AUTH_USER_MODEL = 'accounts.User'
+
+REST_FRAMEWORK = {
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ]
+}
