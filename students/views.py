@@ -1,8 +1,8 @@
 from rest_framework import viewsets
-from .models import School
-from .serializers import SchoolSerializer
+from .models import Student
+from .serializers import StudentSerializer
 
 
-class SchoolViewSet(viewsets.ModelViewSet):
-    queryset = School.objects.all()
-    serializer_class = SchoolSerializer
+class StudentViewSet(viewsets.ModelViewSet):
+    queryset = Student.objects.all()
+    serializer_class = StudentSerializer

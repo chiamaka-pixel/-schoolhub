@@ -2,11 +2,22 @@ from django.contrib import admin
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from schools.views import SchoolViewSet
-from academics.views import SubjectViewSet
+from academics.views import (
+    AcademicLevelViewSet, AcademicSessionViewSet,
+    TermViewSet, ClassViewSet, SubjectViewSet,
+)
+from students.views import StudentViewSet
+from staff.views import TeacherViewSet
 
 router = DefaultRouter()
 router.register('schools', SchoolViewSet)
+router.register('levels', AcademicLevelViewSet)
+router.register('sessions', AcademicSessionViewSet)
+router.register('terms', TermViewSet)
+router.register('classes', ClassViewSet)
 router.register('subjects', SubjectViewSet)
+router.register('students', StudentViewSet)
+router.register('teachers', TeacherViewSet)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
