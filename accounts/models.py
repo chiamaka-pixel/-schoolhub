@@ -14,3 +14,10 @@ class User(AbstractUser):
         max_length=20,
         choices=Role.choices,
     )
+    school = models.ForeignKey(
+        'schools.School',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='users',
+    )
