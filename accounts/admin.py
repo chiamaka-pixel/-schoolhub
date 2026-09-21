@@ -5,12 +5,12 @@ from .models import User
 
 class CustomUserAdmin(UserAdmin):
     fieldsets = UserAdmin.fieldsets + (
-        ('Role', {'fields': ('role',)}),
+        ('Role & School', {'fields': ('role', 'school')}),
     )
     add_fieldsets = UserAdmin.add_fieldsets + (
-        ('Role', {'fields': ('role',)}),
+        ('Role & School', {'fields': ('role', 'school')}),
     )
-    list_display = ('username', 'email', 'role', 'is_staff')
+    list_display = ('username', 'email', 'role', 'school', 'is_staff')
 
 
 admin.site.register(User, CustomUserAdmin)
