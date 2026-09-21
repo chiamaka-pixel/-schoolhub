@@ -31,3 +31,22 @@ class Term(models.Model):
 
     def __str__(self):
         return f"{self.name} - {self.session.name}"
+class Class(models.Model):
+    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name='classes')
+    level = models.ForeignKey(AcademicLevel, on_delete=models.CASCADE, related_name='classes')
+    name = models.CharField(max_length=100)
+
+    def __str__(self):
+        return f"{self.name}"
+
+
+class Subject(models.Model):
+    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name='subjects')
+    name = models.CharField(max_length=100)
+    code = models.CharField(max_length=20)
+
+    class Meta:
+        unique_together = ('school', 'code')
+
+    def __str__(self):
+        return f"{self.name} ({self.code})"
