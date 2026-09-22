@@ -8,10 +8,12 @@ from .serializers import (
     TermSerializer, ClassSerializer, SubjectSerializer,
     EnrollmentSerializer, ResultSerializer, AttendanceSerializer,
 )
+from accounts.permissions import IsSchoolAdminOrReadOnly, IsTeacherOrAdminOrReadOnly
 
 
 class AcademicLevelViewSet(viewsets.ModelViewSet):
     serializer_class = AcademicLevelSerializer
+    permission_classes = [IsSchoolAdminOrReadOnly]
 
     def get_queryset(self):
         user = self.request.user
@@ -22,6 +24,7 @@ class AcademicLevelViewSet(viewsets.ModelViewSet):
 
 class AcademicSessionViewSet(viewsets.ModelViewSet):
     serializer_class = AcademicSessionSerializer
+    permission_classes = [IsSchoolAdminOrReadOnly]
 
     def get_queryset(self):
         user = self.request.user
@@ -32,6 +35,7 @@ class AcademicSessionViewSet(viewsets.ModelViewSet):
 
 class TermViewSet(viewsets.ModelViewSet):
     serializer_class = TermSerializer
+    permission_classes = [IsSchoolAdminOrReadOnly]
 
     def get_queryset(self):
         user = self.request.user
@@ -42,6 +46,7 @@ class TermViewSet(viewsets.ModelViewSet):
 
 class ClassViewSet(viewsets.ModelViewSet):
     serializer_class = ClassSerializer
+    permission_classes = [IsSchoolAdminOrReadOnly]
 
     def get_queryset(self):
         user = self.request.user
@@ -52,6 +57,7 @@ class ClassViewSet(viewsets.ModelViewSet):
 
 class SubjectViewSet(viewsets.ModelViewSet):
     serializer_class = SubjectSerializer
+    permission_classes = [IsSchoolAdminOrReadOnly]
 
     def get_queryset(self):
         user = self.request.user
@@ -62,6 +68,7 @@ class SubjectViewSet(viewsets.ModelViewSet):
 
 class EnrollmentViewSet(viewsets.ModelViewSet):
     serializer_class = EnrollmentSerializer
+    permission_classes = [IsSchoolAdminOrReadOnly]
 
     def get_queryset(self):
         user = self.request.user
@@ -72,6 +79,7 @@ class EnrollmentViewSet(viewsets.ModelViewSet):
 
 class ResultViewSet(viewsets.ModelViewSet):
     serializer_class = ResultSerializer
+    permission_classes = [IsTeacherOrAdminOrReadOnly]
 
     def get_queryset(self):
         user = self.request.user
@@ -82,6 +90,7 @@ class ResultViewSet(viewsets.ModelViewSet):
 
 class AttendanceViewSet(viewsets.ModelViewSet):
     serializer_class = AttendanceSerializer
+    permission_classes = [IsTeacherOrAdminOrReadOnly]
 
     def get_queryset(self):
         user = self.request.user
