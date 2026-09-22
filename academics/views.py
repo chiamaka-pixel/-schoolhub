@@ -11,40 +11,80 @@ from .serializers import (
 
 
 class AcademicLevelViewSet(viewsets.ModelViewSet):
-    queryset = AcademicLevel.objects.all()
     serializer_class = AcademicLevelSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.role == user.Role.SUPER_ADMIN:
+            return AcademicLevel.objects.all()
+        return AcademicLevel.objects.filter(school=user.school)
 
 
 class AcademicSessionViewSet(viewsets.ModelViewSet):
-    queryset = AcademicSession.objects.all()
     serializer_class = AcademicSessionSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.role == user.Role.SUPER_ADMIN:
+            return AcademicSession.objects.all()
+        return AcademicSession.objects.filter(school=user.school)
 
 
 class TermViewSet(viewsets.ModelViewSet):
-    queryset = Term.objects.all()
     serializer_class = TermSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.role == user.Role.SUPER_ADMIN:
+            return Term.objects.all()
+        return Term.objects.filter(session__school=user.school)
 
 
 class ClassViewSet(viewsets.ModelViewSet):
-    queryset = Class.objects.all()
     serializer_class = ClassSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.role == user.Role.SUPER_ADMIN:
+            return Class.objects.all()
+        return Class.objects.filter(school=user.school)
 
 
 class SubjectViewSet(viewsets.ModelViewSet):
-    queryset = Subject.objects.all()
     serializer_class = SubjectSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.role == user.Role.SUPER_ADMIN:
+            return Subject.objects.all()
+        return Subject.objects.filter(school=user.school)
 
 
 class EnrollmentViewSet(viewsets.ModelViewSet):
-    queryset = Enrollment.objects.all()
     serializer_class = EnrollmentSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.role == user.Role.SUPER_ADMIN:
+            return Enrollment.objects.all()
+        return Enrollment.objects.filter(student__school=user.school)
 
 
 class ResultViewSet(viewsets.ModelViewSet):
-    queryset = Result.objects.all()
     serializer_class = ResultSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.role == user.Role.SUPER_ADMIN:
+            return Result.objects.all()
+        return Result.objects.filter(student__school=user.school)
 
 
 class AttendanceViewSet(viewsets.ModelViewSet):
-    queryset = Attendance.objects.all()
     serializer_class = AttendanceSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.role == user.Role.SUPER_ADMIN:
+            return Attendance.objects.all()
+        return Attendance.objects.filter(student__school=user.school)

@@ -13,16 +13,16 @@ from staff.views import TeacherViewSet
 
 router = DefaultRouter()
 router.register('schools', SchoolViewSet)
-router.register('levels', AcademicLevelViewSet)
-router.register('sessions', AcademicSessionViewSet)
-router.register('terms', TermViewSet)
-router.register('classes', ClassViewSet)
-router.register('subjects', SubjectViewSet)
-router.register('enrollments', EnrollmentViewSet)
-router.register('results', ResultViewSet)
-router.register('attendance', AttendanceViewSet)
+router.register('levels', AcademicLevelViewSet, basename='academiclevel')
+router.register('sessions', AcademicSessionViewSet, basename='academicsession')
+router.register('terms', TermViewSet, basename='term')
+router.register('classes', ClassViewSet, basename='class')
+router.register('subjects', SubjectViewSet, basename='subject')
+router.register('enrollments', EnrollmentViewSet, basename='enrollment')
+router.register('results', ResultViewSet, basename='result')
+router.register('attendance', AttendanceViewSet, basename='attendance')
 router.register('students', StudentViewSet, basename='student')
-router.register('teachers', TeacherViewSet)
+router.register('teachers', TeacherViewSet, basename='teacher')
 
 urlpatterns = [
     path('admin/', admin.site.urls),
