@@ -4,5 +4,10 @@ from .serializers import StudentSerializer
 
 
 class StudentViewSet(viewsets.ModelViewSet):
-    queryset = Student.objects.all()
     serializer_class = StudentSerializer
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.role == user.Role.SUPER_ADMIN:
+            return Student.objects.all()
+        return Student.objects.filter(school=user.school)

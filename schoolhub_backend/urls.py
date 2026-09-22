@@ -21,7 +21,7 @@ router.register('subjects', SubjectViewSet)
 router.register('enrollments', EnrollmentViewSet)
 router.register('results', ResultViewSet)
 router.register('attendance', AttendanceViewSet)
-router.register('students', StudentViewSet)
+router.register('students', StudentViewSet, basename='student')
 router.register('teachers', TeacherViewSet)
 
 urlpatterns = [
