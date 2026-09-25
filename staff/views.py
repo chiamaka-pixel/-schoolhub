@@ -1,6 +1,8 @@
-from rest_framework import viewsets
+from rest_framework import viewsets, status
+from rest_framework.views import APIView
+from rest_framework.response import Response
 from .models import Teacher
-from .serializers import TeacherSerializer
+from .serializers import TeacherSerializer, TeacherCreateSerializer
 from accounts.permissions import IsSchoolAdminOrReadOnly
 
 
@@ -13,3 +15,19 @@ class TeacherViewSet(viewsets.ModelViewSet):
         if user.role == user.Role.SUPER_ADMIN:
             return Teacher.objects.all()
         return Teacher.objects.filter(school=user.school)
+
+
+class CreateTeacherView(APIView):
+    permission_classes = [IsSchoolAdminOrReadOnly]
+
+    def post(self, request):
+        serializer = TeacherCreateSerializer(
+            data=request.data,
+            context={'school': request.user.school},
+        )
+        serializer.is_valid(raise_exception=True)
+        teacher = serializer.save()
+        return Response(
+            TeacherSerializer(teacher).data,
+            status=status.HTTP_201_CREATED,
+        )

@@ -10,8 +10,7 @@ from academics.views import (
     EnrollmentViewSet, ResultViewSet, AttendanceViewSet,
 )
 from students.views import StudentViewSet, CreateStudentView
-from staff.views import TeacherViewSet
-
+from staff.views import TeacherViewSet, CreateTeacherView
 router = DefaultRouter()
 router.register('schools', SchoolViewSet)
 router.register('levels', AcademicLevelViewSet, basename='academiclevel')
@@ -31,4 +30,6 @@ urlpatterns = [
     path('api/login/', obtain_auth_token),
     path('api/register-school/', RegisterSchoolView.as_view()), 
     path('api/create-student/', CreateStudentView.as_view()),
+    path('api/create-teacher/', CreateTeacherView.as_view()),
+    path('api/create-teacher/', CreateTeacherView.as_view()),
 ]
