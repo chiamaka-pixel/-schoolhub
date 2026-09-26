@@ -1,4 +1,4 @@
-from accounts.views import RegisterSchoolView
+from accounts.views import RegisterSchoolView, CurrentUserView
 from django.contrib import admin
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
@@ -32,4 +32,5 @@ urlpatterns = [
     path('api/create-student/', CreateStudentView.as_view()),
     path('api/create-teacher/', CreateTeacherView.as_view()),
     path('api/create-teacher/', CreateTeacherView.as_view()),
+    path('api/me/', CurrentUserView.as_view()),
 ]

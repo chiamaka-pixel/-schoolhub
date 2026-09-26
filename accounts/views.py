@@ -1,6 +1,6 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.authtoken.models import Token
 from .serializers import SchoolRegistrationSerializer
 
@@ -22,3 +22,17 @@ class RegisterSchoolView(APIView):
             'school_name': result['school'].name,
             'token': token.key,
         }, status=201)
+
+
+class CurrentUserView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+        return Response({
+            'id': user.id,
+            'username': user.username,
+            'role': user.role,
+            'school_id': user.school.id if user.school else None,
+            'school_name': user.school.name if user.school else None,
+        })
