@@ -85,6 +85,10 @@ class ResultViewSet(viewsets.ModelViewSet):
         user = self.request.user
         if user.role == user.Role.SUPER_ADMIN:
             return Result.objects.all()
+        if user.role == user.Role.STUDENT:
+            return Result.objects.filter(student__user=user)
+        if user.role == user.Role.PARENT:
+            return Result.objects.filter(student__parent=user)
         return Result.objects.filter(student__school=user.school)
 
 
@@ -96,4 +100,8 @@ class AttendanceViewSet(viewsets.ModelViewSet):
         user = self.request.user
         if user.role == user.Role.SUPER_ADMIN:
             return Attendance.objects.all()
+        if user.role == user.Role.STUDENT:
+            return Attendance.objects.filter(student__user=user)
+        if user.role == user.Role.PARENT:
+            return Attendance.objects.filter(student__parent=user)
         return Attendance.objects.filter(student__school=user.school)
