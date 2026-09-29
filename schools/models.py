@@ -13,6 +13,7 @@ class School(models.Model):
         max_length=20,
         choices=SchoolType.choices,
     )
+    logo = models.ImageField(upload_to='logos/', null=True, blank=True)
     address = models.CharField(max_length=255, blank=True)
     phone = models.CharField(max_length=20, blank=True)
     email = models.EmailField(blank=True)

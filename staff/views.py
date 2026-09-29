@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from .models import Teacher
 from .serializers import TeacherSerializer, TeacherCreateSerializer
 from accounts.permissions import IsSchoolAdminOrReadOnly
+from accounts.utils import get_target_school
 
 
 class TeacherViewSet(viewsets.ModelViewSet):
@@ -21,9 +22,10 @@ class CreateTeacherView(APIView):
     permission_classes = [IsSchoolAdminOrReadOnly]
 
     def post(self, request):
+        school = get_target_school(request)
         serializer = TeacherCreateSerializer(
             data=request.data,
-            context={'school': request.user.school},
+            context={'school': school},
         )
         serializer.is_valid(raise_exception=True)
         teacher = serializer.save()

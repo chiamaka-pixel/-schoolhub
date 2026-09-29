@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from .models import Student
 from .serializers import StudentSerializer, StudentCreateSerializer, ParentCreateSerializer
 from accounts.permissions import IsSchoolAdminOrReadOnly
+from accounts.utils import get_target_school
 
 
 class StudentViewSet(viewsets.ModelViewSet):
@@ -23,9 +24,10 @@ class CreateStudentView(APIView):
     permission_classes = [IsSchoolAdminOrReadOnly]
 
     def post(self, request):
+        school = get_target_school(request)
         serializer = StudentCreateSerializer(
             data=request.data,
-            context={'school': request.user.school},
+            context={'school': school},
         )
         serializer.is_valid(raise_exception=True)
         student = serializer.save()
@@ -39,9 +41,10 @@ class CreateParentView(APIView):
     permission_classes = [IsSchoolAdminOrReadOnly]
 
     def post(self, request):
+        school = get_target_school(request)
         serializer = ParentCreateSerializer(
             data=request.data,
-            context={'school': request.user.school},
+            context={'school': school},
         )
         serializer.is_valid(raise_exception=True)
         parent_user = serializer.save()

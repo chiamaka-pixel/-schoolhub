@@ -29,10 +29,15 @@ class CurrentUserView(APIView):
 
     def get(self, request):
         user = request.user
+        logo_url = None
+        if user.school and user.school.logo:
+            logo_url = request.build_absolute_uri(user.school.logo.url)
+
         return Response({
             'id': user.id,
             'username': user.username,
             'role': user.role,
             'school_id': user.school.id if user.school else None,
             'school_name': user.school.name if user.school else None,
+            'school_logo': logo_url,
         })

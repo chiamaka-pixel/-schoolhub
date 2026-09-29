@@ -20,7 +20,9 @@ class AcademicLevelViewSet(viewsets.ModelViewSet):
         if user.role == user.Role.SUPER_ADMIN:
             return AcademicLevel.objects.all()
         return AcademicLevel.objects.filter(school=user.school)
-
+def perform_create(self, serializer):
+    from accounts.utils import get_target_school
+    serializer.save(school=get_target_school(self.request))
 
 class AcademicSessionViewSet(viewsets.ModelViewSet):
     serializer_class = AcademicSessionSerializer
@@ -32,6 +34,9 @@ class AcademicSessionViewSet(viewsets.ModelViewSet):
             return AcademicSession.objects.all()
         return AcademicSession.objects.filter(school=user.school)
 
+    def perform_create(self, serializer):
+        from accounts.utils import get_target_school
+        serializer.save(school=get_target_school(self.request))
 
 class TermViewSet(viewsets.ModelViewSet):
     serializer_class = TermSerializer
@@ -54,6 +59,9 @@ class ClassViewSet(viewsets.ModelViewSet):
             return Class.objects.all()
         return Class.objects.filter(school=user.school)
 
+    def perform_create(self, serializer):
+        from accounts.utils import get_target_school
+        serializer.save(school=get_target_school(self.request))
 
 class SubjectViewSet(viewsets.ModelViewSet):
     serializer_class = SubjectSerializer
@@ -65,6 +73,9 @@ class SubjectViewSet(viewsets.ModelViewSet):
             return Subject.objects.all()
         return Subject.objects.filter(school=user.school)
 
+    def perform_create(self, serializer):
+        from accounts.utils import get_target_school
+        serializer.save(school=get_target_school(self.request))
 
 class EnrollmentViewSet(viewsets.ModelViewSet):
     serializer_class = EnrollmentSerializer
