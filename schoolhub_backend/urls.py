@@ -36,6 +36,7 @@ urlpatterns = [
     path('api/create-teacher/', CreateTeacherView.as_view()),
     path('api/me/', CurrentUserView.as_view()),
     path('api/create-parent/', CreateParentView.as_view()),
+    path('api/password_reset/', include('django_rest_passwordreset.urls', namespace='password_reset')),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
