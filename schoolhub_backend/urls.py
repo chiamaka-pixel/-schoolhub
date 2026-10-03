@@ -3,6 +3,7 @@ from django.conf.urls.static import static
 from accounts.views import RegisterSchoolView, CurrentUserView
 from django.contrib import admin
 from django.urls import path, include
+from announcements.views import AnnouncementViewSet
 from rest_framework.routers import DefaultRouter
 from rest_framework.authtoken.views import obtain_auth_token
 from schools.views import SchoolViewSet
@@ -24,6 +25,7 @@ router.register('enrollments', EnrollmentViewSet, basename='enrollment')
 router.register('results', ResultViewSet, basename='result')
 router.register('attendance', AttendanceViewSet, basename='attendance')
 router.register('students', StudentViewSet, basename='student')
+router.register('announcements', AnnouncementViewSet, basename='announcement')
 router.register('teachers', TeacherViewSet, basename='teacher')
 
 urlpatterns = [
