@@ -17,6 +17,8 @@ class StudentViewSet(viewsets.ModelViewSet):
             return Student.objects.all()
         if user.role == user.Role.PARENT:
             return Student.objects.filter(parent=user)
+        if user.role == user.Role.STUDENT:
+            return Student.objects.filter(user=user)
         return Student.objects.filter(school=user.school)
 
 

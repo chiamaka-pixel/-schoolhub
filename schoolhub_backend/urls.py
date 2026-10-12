@@ -1,21 +1,26 @@
 from django.conf import settings
 from django.conf.urls.static import static
-from accounts.views import RegisterSchoolView, CurrentUserView
 from django.contrib import admin
 from django.urls import path, include
-from announcements.views import AnnouncementViewSet
 from rest_framework.routers import DefaultRouter
 from rest_framework.authtoken.views import obtain_auth_token
+
+from accounts.views import RegisterSchoolView, CurrentUserView
+from announcements.views import AnnouncementViewSet
 from schools.views import SchoolViewSet
 from academics.views import (
     AcademicLevelViewSet, AcademicSessionViewSet,
     TermViewSet, ClassViewSet, SubjectViewSet,
     EnrollmentViewSet, ResultViewSet, AttendanceViewSet,
+    TimetableEntryViewSet,
+    FeeTypeViewSet, FeeStructureViewSet, StudentDiscountViewSet,
+    InvoiceViewSet, InvoiceLineItemViewSet, PaymentViewSet,
 )
 from students.views import StudentViewSet, CreateStudentView, CreateParentView
 from staff.views import TeacherViewSet, CreateTeacherView
+
 router = DefaultRouter()
-router.register('schools', SchoolViewSet)
+router.register('schools', SchoolViewSet, basename='school')
 router.register('levels', AcademicLevelViewSet, basename='academiclevel')
 router.register('sessions', AcademicSessionViewSet, basename='academicsession')
 router.register('terms', TermViewSet, basename='term')
@@ -27,18 +32,25 @@ router.register('attendance', AttendanceViewSet, basename='attendance')
 router.register('students', StudentViewSet, basename='student')
 router.register('announcements', AnnouncementViewSet, basename='announcement')
 router.register('teachers', TeacherViewSet, basename='teacher')
+router.register('timetable', TimetableEntryViewSet, basename='timetableentry')
+router.register('feetypes', FeeTypeViewSet, basename='feetype')
+router.register('feestructures', FeeStructureViewSet, basename='feestructure')
+router.register('studentdiscounts', StudentDiscountViewSet, basename='studentdiscount')
+router.register('invoices', InvoiceViewSet, basename='invoice')
+router.register('invoicelineitems', InvoiceLineItemViewSet, basename='invoicelineitem')
+router.register('payments', PaymentViewSet, basename='payment')
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include(router.urls)),
     path('api/login/', obtain_auth_token),
-    path('api/register-school/', RegisterSchoolView.as_view()), 
+    path('api/register-school/', RegisterSchoolView.as_view()),
     path('api/create-student/', CreateStudentView.as_view()),
     path('api/create-teacher/', CreateTeacherView.as_view()),
-    path('api/create-teacher/', CreateTeacherView.as_view()),
-    path('api/me/', CurrentUserView.as_view()),
     path('api/create-parent/', CreateParentView.as_view()),
+    path('api/me/', CurrentUserView.as_view()),
     path('api/password_reset/', include('django_rest_passwordreset.urls', namespace='password_reset')),
 ]
+
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
