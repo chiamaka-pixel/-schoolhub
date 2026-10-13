@@ -11,6 +11,10 @@ class StudentViewSet(viewsets.ModelViewSet):
     serializer_class = StudentSerializer
     permission_classes = [IsSchoolAdminOrReadOnly]
 
+    # No 'post': students are created only through /api/create-student/,
+    # which sets the school and the login user safely.
+    http_method_names = ['get', 'put', 'patch', 'delete', 'head', 'options']
+
     def get_queryset(self):
         user = self.request.user
         if user.role == user.Role.SUPER_ADMIN:

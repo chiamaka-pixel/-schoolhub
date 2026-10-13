@@ -11,6 +11,9 @@ class StudentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Student
         fields = '__all__'
+        # These can never be changed through this serializer.
+        # school, user and parent are set only by the create endpoints.
+        read_only_fields = ['user', 'school', 'parent']
 
 
 class StudentCreateSerializer(serializers.Serializer):

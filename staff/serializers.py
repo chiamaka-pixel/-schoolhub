@@ -10,6 +10,9 @@ class TeacherSerializer(serializers.ModelSerializer):
     class Meta:
         model = Teacher
         fields = '__all__'
+        # These can never be changed through this serializer.
+        # school and user are set only by the create endpoint.
+        read_only_fields = ['user', 'school']
 
 
 class TeacherCreateSerializer(serializers.Serializer):
