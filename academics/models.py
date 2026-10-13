@@ -257,11 +257,11 @@ class Invoice(models.Model):
         OVERDUE = 'overdue', 'Overdue'
         CANCELLED = 'cancelled', 'Cancelled'
 
-    student = models.ForeignKey('students.Student', on_delete=models.CASCADE, related_name='invoices')
-    enrollment = models.ForeignKey(Enrollment, on_delete=models.CASCADE, related_name='invoices')
+    student = models.ForeignKey('students.Student', on_delete=models.PROTECT, related_name='invoices')
+    enrollment = models.ForeignKey(Enrollment, on_delete=models.PROTECT, related_name='invoices')
     school = models.ForeignKey(School, on_delete=models.CASCADE, related_name='invoices')
-    session = models.ForeignKey(AcademicSession, on_delete=models.CASCADE, related_name='invoices')
-    term = models.ForeignKey(Term, on_delete=models.CASCADE, related_name='invoices')
+    session = models.ForeignKey(AcademicSession, on_delete=models.PROTECT, related_name='invoices')
+    term = models.ForeignKey(Term, on_delete=models.PROTECT, related_name='invoices')
 
     original_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0, validators=[MinValueValidator(0)])
     discount_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0, validators=[MinValueValidator(0)])
@@ -294,8 +294,8 @@ class Invoice(models.Model):
 
 class InvoiceLineItem(models.Model):
     invoice = models.ForeignKey(Invoice, on_delete=models.CASCADE, related_name='line_items')
-    enrollment = models.ForeignKey(Enrollment, on_delete=models.CASCADE, related_name='invoice_line_items')
-    fee_structure = models.ForeignKey(FeeStructure, on_delete=models.CASCADE, related_name='invoice_line_items')
+    enrollment = models.ForeignKey(Enrollment, on_delete=models.PROTECT, related_name='invoice_line_items')
+    fee_structure = models.ForeignKey(FeeStructure, on_delete=models.PROTECT, related_name='invoice_line_items')
     amount = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(0)])
     discount_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0, validators=[MinValueValidator(0)])
     net_amount = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(0)])
@@ -347,7 +347,7 @@ class Payment(models.Model):
         COMPLETED = 'completed', 'Completed'
         VOIDED = 'voided', 'Voided'
 
-    invoice = models.ForeignKey(Invoice, on_delete=models.CASCADE, related_name='payments')
+    invoice = models.ForeignKey(Invoice, on_delete=models.PROTECT, related_name='payments')
     school = models.ForeignKey(School, on_delete=models.CASCADE, related_name='payments')
     amount = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(0)])
     payment_method = models.CharField(max_length=20, choices=Method.choices)
