@@ -336,10 +336,11 @@ class InvoiceSerializer(serializers.ModelSerializer):
     class Meta:
         model = Invoice
         fields = '__all__'
-        read_only_fields = [
+    read_only_fields = [
             'school', 'issued_at', 'closed_at',
             'original_amount', 'discount_amount', 'adjusted_amount',
             'amount_paid', 'balance', 'status',
+            'student', 'enrollment', 'session', 'term',
         ]
 
     def validate(self, attrs):

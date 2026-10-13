@@ -275,9 +275,8 @@ class StudentDiscountViewSet(viewsets.ModelViewSet):
             return StudentDiscount.objects.filter(student__school=user.school)
         return StudentDiscount.objects.none()
 
-    def perform_create(self, serializer):
-        serializer.save(created_by=self.request.user, school=get_target_school(self.request))
-
+        def perform_create(self, serializer):
+            serializer.save(created_by=self.request.user)
 
 class InvoiceViewSet(viewsets.ModelViewSet):
     serializer_class = InvoiceSerializer
@@ -297,8 +296,8 @@ class InvoiceViewSet(viewsets.ModelViewSet):
             return Invoice.objects.filter(school=user.school)
         return Invoice.objects.none()
 
-    def perform_create(self, serializer):
-        serializer.save(school=get_target_school(self.request))
+    def create(self, request, *args, **kwargs):
+        raise MethodNotAllowed('POST', detail="Invoices are created with the generate action.")
 
     @action(detail=False, methods=['post'], url_path='generate/(?P<enrollment_id>[^/.]+)')
     def generate_invoice(self, request, enrollment_id=None):
