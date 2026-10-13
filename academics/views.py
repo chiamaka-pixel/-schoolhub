@@ -241,6 +241,8 @@ class FeeTypeViewSet(viewsets.ModelViewSet):
         user = self.request.user
         if user.role == user.Role.SUPER_ADMIN:
             return FeeType.objects.all()
+        if user.role == user.Role.TEACHER:
+            return FeeType.objects.none()
         return FeeType.objects.filter(school=user.school)
 
     def perform_create(self, serializer):
@@ -255,11 +257,12 @@ class FeeStructureViewSet(viewsets.ModelViewSet):
         user = self.request.user
         if user.role == user.Role.SUPER_ADMIN:
             return FeeStructure.objects.all()
+        if user.role == user.Role.TEACHER:
+            return FeeStructure.objects.none()
         return FeeStructure.objects.filter(school=user.school)
-
+    
     def perform_create(self, serializer):
         serializer.save(school=get_target_school(self.request))
-
 
 class StudentDiscountViewSet(viewsets.ModelViewSet):
     serializer_class = StudentDiscountSerializer
@@ -271,12 +274,10 @@ class StudentDiscountViewSet(viewsets.ModelViewSet):
             return StudentDiscount.objects.all()
         if user.role == user.Role.SCHOOL_ADMIN:
             return StudentDiscount.objects.filter(student__school=user.school)
-        if user.role == user.Role.TEACHER:
-            return StudentDiscount.objects.filter(student__school=user.school)
         return StudentDiscount.objects.none()
 
-        def perform_create(self, serializer):
-            serializer.save(created_by=self.request.user)
+    def perform_create(self, serializer):
+        serializer.save(created_by=self.request.user)
 
 class InvoiceViewSet(viewsets.ModelViewSet):
     serializer_class = InvoiceSerializer
@@ -292,8 +293,7 @@ class InvoiceViewSet(viewsets.ModelViewSet):
             return Invoice.objects.filter(student__user=user)
         if user.role == user.Role.PARENT:
             return Invoice.objects.filter(student__parent=user)
-        if user.role == user.Role.TEACHER:
-            return Invoice.objects.filter(school=user.school)
+       
         return Invoice.objects.none()
 
     def create(self, request, *args, **kwargs):
@@ -418,8 +418,6 @@ class InvoiceLineItemViewSet(viewsets.ReadOnlyModelViewSet):
             return InvoiceLineItem.objects.filter(invoice__student__user=user)
         if user.role == user.Role.PARENT:
             return InvoiceLineItem.objects.filter(invoice__student__parent=user)
-        if user.role == user.Role.TEACHER:
-            return InvoiceLineItem.objects.filter(invoice__school=user.school)
         return InvoiceLineItem.objects.none()
 
 
@@ -439,8 +437,6 @@ class PaymentViewSet(viewsets.ModelViewSet):
             return Payment.objects.all()
         if user.role == user.Role.SCHOOL_ADMIN:
             return Payment.objects.filter(school=user.school)
-        if user.role == user.Role.TEACHER:
-            return Payment.objects.filter(invoice__school=user.school)
         if user.role == user.Role.STUDENT:
             return Payment.objects.filter(invoice__student__user=user)
         if user.role == user.Role.PARENT:
