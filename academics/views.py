@@ -58,11 +58,16 @@ class IsSchoolAdminOrOwnerReadOnly(BasePermission):
 
 
 class CanRecordPayment(BasePermission):
-    """Only School Admin and Super Admin can record/void payments."""
+    """
+    Reading: any signed-in user (the queryset decides what they can see).
+    Recording or voiding payments: School Admin and Super Admin only.
+    """
     def has_permission(self, request, view):
         user = request.user
         if not user or not user.is_authenticated:
             return False
+        if request.method in SAFE_METHODS:
+            return True
         return user.role in [user.Role.SUPER_ADMIN, user.Role.SCHOOL_ADMIN]
 
     def has_object_permission(self, request, view, obj):
@@ -71,9 +76,12 @@ class CanRecordPayment(BasePermission):
             return True
         if user.role == user.Role.SCHOOL_ADMIN:
             return getattr(obj, 'school', None) == user.school
+        if request.method in SAFE_METHODS:
+            if user.role == user.Role.STUDENT:
+                return obj.invoice.student.user == user
+            if user.role == user.Role.PARENT:
+                return obj.invoice.student.parent == user
         return False
-
-
 class AcademicLevelViewSet(viewsets.ModelViewSet):
     serializer_class = AcademicLevelSerializer
     permission_classes = [IsSchoolAdminOrReadOnly]
