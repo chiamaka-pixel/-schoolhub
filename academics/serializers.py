@@ -393,6 +393,7 @@ class PaymentSerializer(serializers.ModelSerializer):
         fields = '__all__'
         read_only_fields = [
             'school', 'created_at', 'recorded_by',
+               'status', 'receipt_number',
             'voided_by', 'voided_at', 'void_reason',
         ]
 

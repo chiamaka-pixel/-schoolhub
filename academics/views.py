@@ -465,11 +465,17 @@ class PaymentViewSet(viewsets.ModelViewSet):
                 raise ValidationError({'amount': 'Payment amount must be strictly positive.'})
             if amount > invoice.balance:
                 raise ValidationError({'amount': 'Payment amount exceeds invoice balance.'})
+  
+            # Lock the school so two payments can't get the same receipt number
+            type(school).objects.select_for_update().get(pk=school.pk)
+            next_number = Payment.objects.filter(school=school).count() + 1
+            receipt_number = f"RCT-{timezone.now().year}-{next_number:05d}"
 
             # Create the payment first
             payment = serializer.save(
                 school=school,
-                recorded_by=self.request.user
+                recorded_by=self.request.user,
+                receipt_number=receipt_number,
             )
 
             # Now recalculate invoice totals including the new payment
