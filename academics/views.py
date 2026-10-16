@@ -503,7 +503,8 @@ class PaymentViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post'])
     def void(self, request, pk=None):
         with transaction.atomic():
-            payment = Payment.objects.select_for_update().get(pk=pk)
+            payment = get_object_or_404(self.get_queryset().select_for_update(), pk=pk)
+            self.check_object_permissions(request, payment)
 
             if payment.status == Payment.Status.VOIDED:
                 raise ValidationError("Payment already voided.")
