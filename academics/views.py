@@ -307,7 +307,7 @@ class InvoiceViewSet(viewsets.ModelViewSet):
     def create(self, request, *args, **kwargs):
         raise MethodNotAllowed('POST', detail="Invoices are created with the generate action.")
 
-    @action(detail=False, methods=['post'], url_path='generate/(?P<enrollment_id>[^/.]+)')
+    @action(detail=False, methods=['post'], url_path='generate/(?P<enrollment_id>[0-9]+)')
     def generate_invoice(self, request, enrollment_id=None):
         enrollment = get_object_or_404(Enrollment, pk=enrollment_id)
         school = get_target_school(request)
