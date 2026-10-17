@@ -385,8 +385,8 @@ class InvoiceSerializer(serializers.ModelSerializer):
 
 class PaymentSerializer(serializers.ModelSerializer):
     invoice_str = serializers.CharField(source='invoice.__str__', read_only=True)
-    recorded_by_name = serializers.CharField(source='recorded_by.__str__', read_only=True)
-    voided_by_name = serializers.CharField(source='voided_by.__str__', read_only=True)
+    recorded_by_name = serializers.CharField(source='recorded_by', read_only=True)
+    voided_by_name = serializers.CharField(source='voided_by', read_only=True)
 
     class Meta:
         model = Payment
