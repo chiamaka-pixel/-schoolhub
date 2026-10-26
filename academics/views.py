@@ -82,6 +82,8 @@ class CanRecordPayment(BasePermission):
             if user.role == user.Role.PARENT:
                 return obj.invoice.student.parent == user
         return False
+
+
 class AcademicLevelViewSet(viewsets.ModelViewSet):
     serializer_class = AcademicLevelSerializer
     permission_classes = [IsSchoolAdminOrReadOnly]
@@ -268,9 +270,10 @@ class FeeStructureViewSet(viewsets.ModelViewSet):
         if user.role == user.Role.TEACHER:
             return FeeStructure.objects.none()
         return FeeStructure.objects.filter(school=user.school)
-    
+
     def perform_create(self, serializer):
         serializer.save(school=get_target_school(self.request))
+
 
 class StudentDiscountViewSet(viewsets.ModelViewSet):
     serializer_class = StudentDiscountSerializer
@@ -287,6 +290,7 @@ class StudentDiscountViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
 
+
 class InvoiceViewSet(viewsets.ModelViewSet):
     serializer_class = InvoiceSerializer
     permission_classes = [IsSchoolAdminOrOwnerReadOnly]
@@ -301,7 +305,7 @@ class InvoiceViewSet(viewsets.ModelViewSet):
             return Invoice.objects.filter(student__user=user)
         if user.role == user.Role.PARENT:
             return Invoice.objects.filter(student__parent=user)
-       
+
         return Invoice.objects.none()
 
     def create(self, request, *args, **kwargs):
@@ -394,7 +398,13 @@ class InvoiceViewSet(viewsets.ModelViewSet):
             invoice.discount_amount = total_discount
             invoice.adjusted_amount = total_original - total_discount
             invoice.balance = invoice.adjusted_amount
-            invoice.due_date = timezone.now().date() + timezone.timedelta(days=30)
+
+            # Due date = the earliest due date among the fees on this invoice
+            fee_due_dates = [fs.due_date for fs in fee_structures if fs.due_date]
+            if fee_due_dates:
+                invoice.due_date = min(fee_due_dates)
+            else:
+                invoice.due_date = timezone.now().date() + timezone.timedelta(days=30)
             invoice.save()
 
             return Response(InvoiceSerializer(invoice).data, status=status.HTTP_201_CREATED)
@@ -465,7 +475,7 @@ class PaymentViewSet(viewsets.ModelViewSet):
                 raise ValidationError({'amount': 'Payment amount must be strictly positive.'})
             if amount > invoice.balance:
                 raise ValidationError({'amount': 'Payment amount exceeds invoice balance.'})
-  
+
             # Lock the school so two payments can't get the same receipt number
             type(school).objects.select_for_update().get(pk=school.pk)
             next_number = Payment.objects.filter(school=school).count() + 1
