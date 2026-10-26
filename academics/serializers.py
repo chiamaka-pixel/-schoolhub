@@ -1,3 +1,4 @@
+from django.utils import timezone
 from rest_framework import serializers
 from .models import (
     AcademicLevel, AcademicSession, Term, Class, Subject,
@@ -331,16 +332,24 @@ class InvoiceLineItemSerializer(serializers.ModelSerializer):
 class InvoiceSerializer(serializers.ModelSerializer):
     line_items = InvoiceLineItemSerializer(many=True, read_only=True)
     student_name = serializers.CharField(source='student.__str__', read_only=True)
+    is_overdue = serializers.SerializerMethodField()
+
+    def get_is_overdue(self, obj):
+        return (
+            obj.status in (Invoice.Status.UNPAID, Invoice.Status.PARTIAL)
+            and obj.due_date is not None
+            and obj.due_date < timezone.now().date()
+        )
     enrollment_str = serializers.CharField(source='enrollment.__str__', read_only=True)
 
     class Meta:
         model = Invoice
         fields = '__all__'
-    read_only_fields = [
-            'school', 'issued_at', 'closed_at',
-            'original_amount', 'discount_amount', 'adjusted_amount',
-            'amount_paid', 'balance', 'status',
-            'student', 'enrollment', 'session', 'term',
+        read_only_fields = [
+                'school', 'issued_at', 'closed_at',
+                'original_amount', 'discount_amount', 'adjusted_amount',
+                'amount_paid', 'balance', 'status',
+                'student', 'enrollment', 'session', 'term',
         ]
 
     def validate(self, attrs):
