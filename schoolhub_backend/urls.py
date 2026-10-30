@@ -1,3 +1,4 @@
+from accounts.views import LockoutAwareLoginView
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
@@ -43,7 +44,7 @@ router.register('payments', PaymentViewSet, basename='payment')
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include(router.urls)),
-    path('api/login/', obtain_auth_token),
+    path('api/login/', LockoutAwareLoginView.as_view()),
     path('api/register-school/', RegisterSchoolView.as_view()),
     path('api/create-student/', CreateStudentView.as_view()),
     path('api/create-teacher/', CreateTeacherView.as_view()),

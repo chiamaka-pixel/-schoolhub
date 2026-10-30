@@ -1,3 +1,6 @@
+from rest_framework.authtoken.views import ObtainAuthToken
+from rest_framework.response import Response
+from axes.handlers.proxy import AxesProxyHandler
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -41,3 +44,17 @@ class CurrentUserView(APIView):
             'school_name': user.school.name if user.school else None,
             'school_logo': logo_url,
         })
+class LockoutAwareLoginView(ObtainAuthToken):
+    """Normal token login, but tells the user clearly when the account is locked."""
+
+    def post(self, request, *args, **kwargs):
+        credentials = {'username': request.data.get('username', '')}
+        if not AxesProxyHandler.is_allowed(request._request, credentials):
+            return Response(
+                {
+                    'detail': 'Too many failed attempts. Please wait 15 minutes, or reset your password.',
+                    'code': 'locked',
+                },
+                status=429,
+            )
+        return super().post(request, *args, **kwargs)

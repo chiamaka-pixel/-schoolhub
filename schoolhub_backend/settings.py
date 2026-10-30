@@ -50,6 +50,8 @@ INSTALLED_APPS = [
     'rest_framework.authtoken',
     'corsheaders',
     'django_rest_passwordreset',
+    'axes',
+
 
     'accounts',
     'schools',
@@ -68,6 +70,9 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+        'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'axes.middleware.AxesMiddleware',
+
 ]
 
 ROOT_URLCONF = 'schoolhub_backend.urls'
@@ -184,3 +189,17 @@ CORS_ALLOWED_ORIGINS = env_list('CORS_ALLOWED_ORIGINS', [
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+# ---- Login lockout (django-axes) ----
+from datetime import timedelta
+
+AUTHENTICATION_BACKENDS = [
+    'axes.backends.AxesStandaloneBackend',   # must be first
+    'django.contrib.auth.backends.ModelBackend',
+]
+
+AXES_FAILURE_LIMIT = 5                        # lock after 5 wrong passwords
+AXES_COOLOFF_TIME = timedelta(minutes=15)     # lock lasts 15 minutes
+AXES_LOCKOUT_PARAMETERS = ['username']        # lock the username, not the IP
+AXES_RESET_ON_SUCCESS = True                  # a correct login clears the count
+AXES_HTTP_RESPONSE_CODE = 429                 # "too many attempts"
+SILENCED_SYSTEM_CHECKS = ['axes.W006']   # we lock by username on purpose
