@@ -9,3 +9,4 @@ schoolhub-frontend/
 *.dump
 qlite3
 .vscode/
+.vscode/
