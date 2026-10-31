@@ -6,13 +6,13 @@ from django_rest_passwordreset.signals import reset_password_token_created
 
 @receiver(reset_password_token_created)
 def password_reset_token_created(sender, instance, reset_password_token, *args, **kwargs):
-    # FRONTEND_URL comes from settings.py (which reads it from .env)
-    frontend_url = settings.FRONTEND_URL.rstrip('/')
-    reset_url = f"{frontend_url}/reset-password?token={reset_password_token.key}"
-
     send_mail(
-        subject="Reset your SchoolHub password",
-        message=f"Click the link below to reset your password:\n\n{reset_url}",
+        subject="Your SchoolHub password reset code",
+        message=(
+            f"Your password reset code is: {reset_password_token.key}\n\n"
+            "It works once and expires in 10 minutes.\n"
+            "If you did not ask for this, ignore this email. Your password has not changed."
+        ),
         from_email=settings.DEFAULT_FROM_EMAIL,
         recipient_list=[reset_password_token.user.email],
     )

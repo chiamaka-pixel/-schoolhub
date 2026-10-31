@@ -203,3 +203,12 @@ AXES_LOCKOUT_PARAMETERS = ['username']        # lock the username, not the IP
 AXES_RESET_ON_SUCCESS = True                  # a correct login clears the count
 AXES_HTTP_RESPONSE_CODE = 429                 # "too many attempts"
 SILENCED_SYSTEM_CHECKS = ['axes.W006']   # we lock by username on purpose
+
+# ---- Password reset by 6-digit code ----
+DJANGO_REST_PASSWORDRESET_TOKEN_CONFIG = {
+    "CLASS": "django_rest_passwordreset.tokens.RandomNumberTokenGenerator",
+    "OPTIONS": {"min_number": 100000, "max_number": 999999},
+}
+DJANGO_REST_MULTITOKENAUTH_RESET_TOKEN_EXPIRY_TIME = 10 / 60   # in hours = 10 minutes
+DJANGO_REST_PASSWORDRESET_THROTTLE_CLASSES = ['accounts.throttles.PasswordResetThrottle']
+DJANGO_REST_PASSWORDRESET_THROTTLE_CLASSES = ['accounts.throttles.PasswordResetThrottle']
