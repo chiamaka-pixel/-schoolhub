@@ -1,3 +1,4 @@
+from academics.class_overview import ClassOverviewView
 from accounts.views import LockoutAwareLoginView
 from django.conf import settings
 from django.conf.urls.static import static
@@ -51,6 +52,7 @@ urlpatterns = [
     path('api/create-parent/', CreateParentView.as_view()),
     path('api/me/', CurrentUserView.as_view()),
     path('api/password_reset/', include('django_rest_passwordreset.urls', namespace='password_reset')),
+    path('api/classes/<int:pk>/overview/', ClassOverviewView.as_view()),
 ]
 
 if settings.DEBUG:
