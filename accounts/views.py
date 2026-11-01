@@ -1,3 +1,4 @@
+from .throttles import LoginThrottle
 from rest_framework.authtoken.views import ObtainAuthToken
 from rest_framework.response import Response
 from axes.handlers.proxy import AxesProxyHandler
@@ -45,6 +46,7 @@ class CurrentUserView(APIView):
             'school_logo': logo_url,
         })
 class LockoutAwareLoginView(ObtainAuthToken):
+    throttle_classes = [LoginThrottle]
     """Normal token login, but tells the user clearly when the account is locked."""
 
     def post(self, request, *args, **kwargs):
