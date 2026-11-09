@@ -1,3 +1,5 @@
+from django.utils.dateparse import parse_date
+from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -184,13 +186,41 @@ class AttendanceViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         user = self.request.user
         if user.role == user.Role.SUPER_ADMIN:
-            return Attendance.objects.all()
-        if user.role == user.Role.STUDENT:
-            return Attendance.objects.filter(student__user=user)
-        if user.role == user.Role.PARENT:
-            return Attendance.objects.filter(student__parent=user)
-        return Attendance.objects.filter(student__school=user.school)
+            queryset = Attendance.objects.all()
+        elif user.role == user.Role.STUDENT:
+            queryset = Attendance.objects.filter(student__user=user)
+        elif user.role == user.Role.PARENT:
+            queryset = Attendance.objects.filter(student__parent=user)
+        else:
+            queryset = Attendance.objects.filter(student__school=user.school)
 
+        # Optional filters from the address, for example:
+        # /api/attendance/?class_assigned=2&date=2026-11-09&student=4
+        params = self.request.query_params
+
+        class_id = params.get('class_assigned')
+        if class_id:
+            if not class_id.isdigit():
+                raise DRFValidationError({'class_assigned': 'Must be a number.'})
+            queryset = queryset.filter(class_assigned_id=int(class_id))
+
+        student_id = params.get('student')
+        if student_id:
+            if not student_id.isdigit():
+                raise DRFValidationError({'student': 'Must be a number.'})
+            queryset = queryset.filter(student_id=int(student_id))
+
+        date_text = params.get('date')
+        if date_text:
+            try:
+                parsed = parse_date(date_text)
+            except ValueError:
+                parsed = None
+            if parsed is None:
+                raise DRFValidationError({'date': 'Use the format YYYY-MM-DD.'})
+            queryset = queryset.filter(date=parsed)
+
+        return queryset.order_by('-date', 'student_id')
 
 class TimetableEntryViewSet(viewsets.ModelViewSet):
     serializer_class = TimetableEntrySerializer
