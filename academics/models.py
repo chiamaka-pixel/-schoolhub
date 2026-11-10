@@ -382,3 +382,53 @@ class Payment(models.Model):
 
     def __str__(self):
         return f"Receipt {self.receipt_number} - {self.invoice.student} - ₦{self.amount}"
+    
+
+class SchemeTopic(models.Model):
+    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name='scheme_topics')
+    term = models.ForeignKey(Term, on_delete=models.CASCADE, related_name='scheme_topics')
+    class_assigned = models.ForeignKey(Class, on_delete=models.CASCADE, related_name='scheme_topics')
+    subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name='scheme_topics')
+    week_number = models.PositiveIntegerField(validators=[MinValueValidator(1), MaxValueValidator(20)])
+    title = models.CharField(max_length=200)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['week_number', 'id']
+        unique_together = ('term', 'class_assigned', 'subject', 'title')
+
+    def __str__(self):
+        return f"Week {self.week_number}: {self.title} ({self.subject} - {self.class_assigned})"
+
+
+class LessonLog(models.Model):
+    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name='lesson_logs')
+    term = models.ForeignKey(Term, on_delete=models.CASCADE, related_name='lesson_logs')
+    teacher = models.ForeignKey('staff.Teacher', on_delete=models.SET_NULL, null=True, related_name='lesson_logs')
+    class_assigned = models.ForeignKey(Class, on_delete=models.CASCADE, related_name='lesson_logs')
+    subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name='lesson_logs')
+    # Empty means the lesson was taught outside the timetable.
+    timetable_entry = models.ForeignKey(
+        TimetableEntry, on_delete=models.SET_NULL, null=True, blank=True, related_name='lesson_logs'
+    )
+    topic = models.ForeignKey(
+        SchemeTopic, on_delete=models.SET_NULL, null=True, blank=True, related_name='lesson_logs'
+    )
+    topic_note = models.CharField(max_length=200, blank=True)
+    date = models.DateField()
+    started_at = models.DateTimeField()
+    ended_at = models.DateTimeField(null=True, blank=True)
+    logged_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-date', '-started_at']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['timetable_entry', 'date'],
+                condition=models.Q(timetable_entry__isnull=False),
+                name='one_log_per_slot_per_day',
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.subject} - {self.class_assigned} on {self.date}"
