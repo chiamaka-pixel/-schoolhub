@@ -82,16 +82,28 @@ class ClassResultsView(APIView):
     def get(self, request, pk):
         user, class_obj, term = self._setup(request, pk)
         subjects = allowed_subjects(user, class_obj)
-
+        enrolled_ids = list(
+            Enrollment.objects.filter(class_assigned=class_obj, term=term).values_list('student_id', flat=True)
+        )
+        scored_counts = {}
+        for scored_subject_id in Result.objects.filter(
+            term=term, student_id__in=enrolled_ids
+        ).values_list('subject_id', flat=True):
+            scored_counts[scored_subject_id] = scored_counts.get(scored_subject_id, 0) + 1
         data = {
             'id': class_obj.id,
             'name': class_obj.name,
             'term': {'id': term.id, 'name': term.name, 'session': term.session.name},
             'limits': {'ca_max': int(CA_MAX), 'exam_max': int(EXAM_MAX)},
-            'subjects': [{'id': s.id, 'name': s.name, 'code': s.code} for s in subjects],
+            'enrolled_count': len(enrolled_ids),
+            'subjects': [
+                {'id': s.id, 'name': s.name, 'code': s.code, 'scored': scored_counts.get(s.id, 0)}
+                for s in subjects
+            ],
             'subject': None,
             'students': [],
         }
+        
 
         subject_id = request.query_params.get('subject')
         if subject_id:
