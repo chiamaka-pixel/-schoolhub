@@ -161,6 +161,10 @@ class EnrollmentViewSet(viewsets.ModelViewSet):
         user = self.request.user
         if user.role == user.Role.SUPER_ADMIN:
             return Enrollment.objects.all()
+        if user.role == user.Role.STUDENT:
+            return Enrollment.objects.filter(student__user=user)
+        if user.role == user.Role.PARENT:
+            return Enrollment.objects.filter(student__parent=user)
         return Enrollment.objects.filter(student__school=user.school)
 
 
