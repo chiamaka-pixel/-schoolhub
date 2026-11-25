@@ -12,6 +12,7 @@ from .serializers import SchoolRegistrationSerializer
 
 class RegisterSchoolView(APIView):
     permission_classes = [AllowAny]
+    authentication_classes = []
 
     def post(self, request):
         serializer = SchoolRegistrationSerializer(data=request.data)
@@ -48,6 +49,7 @@ class CurrentUserView(APIView):
         })
 class LockoutAwareLoginView(ObtainAuthToken):
     throttle_classes = [LoginThrottle]
+    authentication_classes = []
     """Normal token login, but tells the user clearly when the account is locked."""
 
     def post(self, request, *args, **kwargs):

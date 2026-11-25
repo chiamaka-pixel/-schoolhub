@@ -40,3 +40,11 @@ class TokenExpiryTests(APITestCase):
         new_key = response.json()['token']
         self.assertNotEqual(new_key, old.key)
         self.assertEqual(self.get_classes(new_key).status_code, 200)
+
+    def test_login_works_even_with_a_stale_token_header(self):
+        # stale_token_header: the browser may still send an old token when logging in
+        self.client.credentials(HTTP_AUTHORIZATION='Token not-a-real-token')
+        response = self.client.post(
+            '/api/login/', {'username': 'tok_user', 'password': 'pass12345'}, format='json',
+        )
+        self.assertEqual(response.status_code, 200)
