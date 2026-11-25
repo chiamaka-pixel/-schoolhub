@@ -1,4 +1,5 @@
 from .throttles import LoginThrottle
+from .authentication import token_is_expired
 from rest_framework.authtoken.views import ObtainAuthToken
 from rest_framework.response import Response
 from axes.handlers.proxy import AxesProxyHandler
@@ -59,4 +60,11 @@ class LockoutAwareLoginView(ObtainAuthToken):
                 },
                 status=429,
             )
-        return super().post(request, *args, **kwargs)
+        serializer = self.serializer_class(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        user = serializer.validated_data['user']
+        token, created = Token.objects.get_or_create(user=user)
+        if not created and token_is_expired(token):
+            token.delete()
+            token = Token.objects.create(user=user)
+        return Response({'token': token.key})
