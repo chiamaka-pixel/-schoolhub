@@ -212,3 +212,38 @@ DJANGO_REST_PASSWORDRESET_TOKEN_CONFIG = {
 DJANGO_REST_MULTITOKENAUTH_RESET_TOKEN_EXPIRY_TIME = 10 / 60   # in hours = 10 minutes
 DJANGO_REST_PASSWORDRESET_THROTTLE_CLASSES = ['accounts.throttles.PasswordResetThrottle']
 DJANGO_REST_PASSWORDRESET_THROTTLE_CLASSES = ['accounts.throttles.PasswordResetThrottle']
+
+# ---- Production hardening ----
+# Everything here is controlled by environment variables on the live server.
+# Locally (no PRODUCTION variable) nothing in this block changes behaviour.
+
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+
+CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS', [])
+
+# Real email: set EMAIL_BACKEND and the EMAIL_* values on the server.
+EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', EMAIL_BACKEND)
+EMAIL_HOST = os.getenv('EMAIL_HOST', EMAIL_HOST)
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True') == 'True'
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', DEFAULT_FROM_EMAIL)
+
+if os.getenv('PRODUCTION', 'False') == 'True':
+    # The host terminates HTTPS and tells Django through this header.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 3600  # raise to a year once everything is confirmed working
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+
+    # Shared counters so rate limits are the same across all server workers.
+    # Create the table once with: python manage.py createcachetable
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+            'LOCATION': 'django_cache_table',
+        }
+    }
