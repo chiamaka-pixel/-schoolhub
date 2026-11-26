@@ -10,3 +10,5 @@ schoolhub-frontend/
 qlite3
 .vscode/
 .vscode/
+schoolhub-postman/
+opencode-changes.patch
