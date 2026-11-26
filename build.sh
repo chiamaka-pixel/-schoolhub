@@ -12,3 +12,8 @@ if [ -n "$DJANGO_SUPERUSER_USERNAME" ]; then
   python manage.py createsuperuser --no-input || true
   python manage.py shell -c "from accounts.models import User; User.objects.filter(is_superuser=True, role='').update(role='super_admin')"
 fi
+
+# Optional: fill in a demo school (only when SEED_DEMO=True is set).
+if [ "$SEED_DEMO" = "True" ]; then
+  python manage.py seed_demo || echo "Demo data step failed (the site still deploys)."
+fi
