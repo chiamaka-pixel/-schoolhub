@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import Attendance, Class, Enrollment, Term
+from .teacher_scope import teaches_class
 
 
 class ClassAttendanceSaveView(APIView):
@@ -35,6 +36,8 @@ class ClassAttendanceSaveView(APIView):
         class_obj = classes.filter(pk=pk).first()
         if class_obj is None:
             raise NotFound('Class not found.')
+        if user.role == user.Role.TEACHER and not teaches_class(user, class_obj):
+            raise PermissionDenied('You do not teach in this class.')
 
         # Date
         date_text = request.data.get('date')

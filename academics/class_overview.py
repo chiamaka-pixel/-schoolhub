@@ -4,6 +4,7 @@ from rest_framework.exceptions import PermissionDenied, NotFound
 from rest_framework.permissions import IsAuthenticated
 
 from .models import Class, Term, Enrollment, TimetableEntry
+from .teacher_scope import teaches_class
 
 
 def full_name(user):
@@ -29,6 +30,8 @@ class ClassOverviewView(APIView):
         class_obj = classes.filter(pk=pk).first()
         if class_obj is None:
             raise NotFound('Class not found.')
+        if user.role == user.Role.TEACHER and not teaches_class(user, class_obj):
+            raise PermissionDenied('You do not teach in this class.')
 
         term = Term.objects.filter(
             session__school=class_obj.school, is_active=True

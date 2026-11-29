@@ -168,6 +168,9 @@ class EnrollmentViewSet(viewsets.ModelViewSet):
         return Enrollment.objects.filter(student__school=user.school)
 
 
+from rest_framework.exceptions import PermissionDenied as DRFPermissionDenied
+from .teacher_scope import can_manage_attendance, can_manage_scores
+
 class ResultViewSet(viewsets.ModelViewSet):
     serializer_class = ResultSerializer
     permission_classes = [IsTeacherOrAdminOrReadOnly]
@@ -181,6 +184,28 @@ class ResultViewSet(viewsets.ModelViewSet):
         if user.role == user.Role.PARENT:
             return Result.objects.filter(student__parent=user)
         return Result.objects.filter(student__school=user.school)
+
+    def _check_scores(self, student, subject, term):
+        if not can_manage_scores(self.request.user, student, subject, term):
+            raise DRFPermissionDenied('You can only change scores for subjects you teach in your own classes.')
+
+    def perform_create(self, serializer):
+        data = serializer.validated_data
+        self._check_scores(data['student'], data['subject'], data.get('term'))
+        serializer.save()
+
+    def perform_update(self, serializer):
+        old = serializer.instance
+        self._check_scores(old.student, old.subject, old.term)
+        data = serializer.validated_data
+        self._check_scores(
+            data.get('student', old.student), data.get('subject', old.subject), data.get('term', old.term)
+        )
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        self._check_scores(instance.student, instance.subject, instance.term)
+        instance.delete()
 
 
 class AttendanceViewSet(viewsets.ModelViewSet):
@@ -225,6 +250,28 @@ class AttendanceViewSet(viewsets.ModelViewSet):
             queryset = queryset.filter(date=parsed)
 
         return queryset.order_by('-date', 'student_id')
+
+    def _check_attendance(self, student, class_obj):
+        if not can_manage_attendance(self.request.user, student, class_obj):
+            raise DRFPermissionDenied('You can only change attendance for classes you teach.')
+
+    def perform_create(self, serializer):
+        data = serializer.validated_data
+        self._check_attendance(data['student'], data['class_assigned'])
+        serializer.save()
+
+    def perform_update(self, serializer):
+        old = serializer.instance
+        self._check_attendance(old.student, old.class_assigned)
+        data = serializer.validated_data
+        self._check_attendance(
+            data.get('student', old.student), data.get('class_assigned', old.class_assigned)
+        )
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        self._check_attendance(instance.student, instance.class_assigned)
+        instance.delete()
 
 class TimetableEntryViewSet(viewsets.ModelViewSet):
     serializer_class = TimetableEntrySerializer
