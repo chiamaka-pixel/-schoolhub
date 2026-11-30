@@ -3,6 +3,7 @@ from academics.class_attendance import ClassAttendanceSaveView
 from academics.class_results import ClassResultsView
 from academics.class_report_cards import ClassReportCardsView
 from academics.teaching import TeachingEndView, TeachingStartView, TeachingTodayView
+from accounts.notifications import NotificationListView, NotificationReadAllView, NotificationReadView
 from accounts.views import LockoutAwareLoginView
 from django.conf import settings
 from django.conf.urls.static import static
@@ -63,6 +64,9 @@ urlpatterns = [
     path('api/teaching/today/', TeachingTodayView.as_view()),
     path('api/teaching/start/', TeachingStartView.as_view()),
     path('api/teaching/<int:pk>/end/', TeachingEndView.as_view()),
+    path('api/notifications/', NotificationListView.as_view()),
+    path('api/notifications/read-all/', NotificationReadAllView.as_view()),
+    path('api/notifications/<int:pk>/read/', NotificationReadView.as_view()),
 ]
 
 if settings.DEBUG:

@@ -11,6 +11,8 @@ from rest_framework.views import APIView
 
 from .models import Attendance, Class, Enrollment, Term
 from .teacher_scope import teaches_class
+from accounts.notifications import notify
+from students.models import Student
 
 
 class ClassAttendanceSaveView(APIView):
@@ -76,6 +78,9 @@ class ClassAttendanceSaveView(APIView):
                 raise DRFValidationError({'records': f'Invalid status for student {student_id}.'})
             cleaned[student_id] = status
 
+        before = dict(
+            Attendance.objects.filter(student_id__in=list(cleaned.keys()), date=date).values_list('student_id', 'status')
+        )
         for student_id, status in cleaned.items():
             Attendance.objects.update_or_create(
                 student_id=student_id,
@@ -83,4 +88,14 @@ class ClassAttendanceSaveView(APIView):
                 defaults={'class_assigned': class_obj, 'status': status},
             )
 
+        flagged = [sid for sid, st in cleaned.items() if st in ('absent', 'late') and before.get(sid) != st]
+        if flagged:
+            for student in Student.objects.filter(id__in=flagged).select_related('user', 'parent'):
+                name = student.user.get_full_name() or student.user.username
+                notify(
+                    student.parent,
+                    f'{name} was marked {cleaned[student.id]}',
+                    f'Attendance for {date} in {class_obj.name}.',
+                    '/dashboard',
+                )
         return Response({'saved': len(cleaned), 'date': str(date)})
