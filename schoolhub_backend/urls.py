@@ -47,6 +47,8 @@ router.register('invoices', InvoiceViewSet, basename='invoice')
 router.register('invoicelineitems', InvoiceLineItemViewSet, basename='invoicelineitem')
 router.register('payments', PaymentViewSet, basename='payment')
 
+from academics.my_classes import MyClassesView
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include(router.urls)),
@@ -61,6 +63,7 @@ urlpatterns = [
     path('api/classes/<int:pk>/attendance/', ClassAttendanceSaveView.as_view()),
     path('api/classes/<int:pk>/results/', ClassResultsView.as_view()),
     path('api/classes/<int:pk>/report-cards/', ClassReportCardsView.as_view()),
+    path('api/teaching/my-classes/', MyClassesView.as_view(), name='teaching-my-classes'),
     path('api/teaching/today/', TeachingTodayView.as_view()),
     path('api/teaching/start/', TeachingStartView.as_view()),
     path('api/teaching/<int:pk>/end/', TeachingEndView.as_view()),
