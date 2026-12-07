@@ -161,6 +161,19 @@ Deploying: push to `main` on GitHub. Render rebuilds automatically. Push the bac
 - **Demo data:** only for the test deployment. Remove it (or use a fresh database) before a real school starts.
 - **Restoring a Render backup into normal PostgreSQL** needs the `pg_attver` filter described in the backup guide.
 
+### Email (password reset codes)
+
+- Sent through Brevo SMTP. The values are set in Render as `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`,
+  `EMAIL_USE_TLS`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` and `DEFAULT_FROM_EMAIL`. `FRONTEND_URL` must be the
+  website address, because the reset link uses it.
+- **Use port 2525.** Render's free web services block outgoing traffic on ports 25, 465 and 587, so standard SMTP
+  hangs and the request times out. Brevo accepts port 2525, which is not blocked.
+- If `EMAIL_BACKEND` is not set, the backend only prints emails in the log. That is the safe default for development.
+- `EMAIL_TIMEOUT` (default 10 seconds) stops a blocked connection from hanging the request.
+- The Brevo SMTP key expires after one year, and after 90 days without use. Make a new key and update
+  `EMAIL_HOST_PASSWORD` in Render. Never put the key in code or chat.
+- Every account needs a correct email saved before it can reset a password. Emails are unique per account.
+- For real schools, send from an address on your own domain instead of a personal Gmail address.
 ## 12. Testing
 
 Automatic tests cover token expiry, notifications, isolation between two schools, isolation between roles inside a school,
@@ -170,7 +183,7 @@ and teacher scope. Run them before every release (see the backend README).
 
 Must do before a real school uses it:
 1. Move or upgrade the database (the free one expires).
-2. Real email service for password reset codes.
+2. Password reset email: done (Brevo, port 2525). Renew the SMTP key before it expires, and use a sender on your own domain.
 3. Durable file storage for school logos (Render's disk is wiped on every deploy).
 4. Privacy policy page and a data protection review (Nigeria's NDPA).
 5. Paid web service so it does not sleep.
