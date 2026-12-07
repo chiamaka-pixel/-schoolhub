@@ -172,6 +172,12 @@ REST_FRAMEWORK = {
     'EXCEPTION_HANDLER': 'accounts.exception_handler.custom_exception_handler',
 }
 
+# In production, answer with plain JSON only (no browsable API web page).
+if os.getenv('PRODUCTION', '').strip().lower() in ('1', 'true', 'yes', 'on'):
+    REST_FRAMEWORK['DEFAULT_RENDERER_CLASSES'] = [
+        'rest_framework.renderers.JSONRenderer',
+    ]
+
 
 # CORS: which websites may call this backend
 
