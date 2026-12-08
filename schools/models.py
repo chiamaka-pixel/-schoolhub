@@ -14,6 +14,7 @@ class School(models.Model):
         choices=SchoolType.choices,
     )
     logo = models.ImageField(upload_to='logos/', null=True, blank=True)
+    logo_data = models.TextField(blank=True, default='')
     address = models.CharField(max_length=255, blank=True)
     phone = models.CharField(max_length=20, blank=True)
     email = models.EmailField(blank=True)
