@@ -14,6 +14,18 @@ class TeacherSerializer(serializers.ModelSerializer):
         # school and user are set only by the create endpoint.
         read_only_fields = ['user', 'school']
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        request = self.context.get('request')
+        viewer = getattr(request, 'user', None)
+        if viewer is None or not viewer.is_authenticated:
+            return data
+        is_admin = viewer.role in (viewer.Role.SUPER_ADMIN, viewer.Role.SCHOOL_ADMIN)
+        # Login name and email are only for admins and the teacher themselves.
+        if not is_admin and instance.user_id != viewer.id:
+            data.pop('username', None)
+            data.pop('email', None)
+        return data
 
 class TeacherCreateSerializer(serializers.Serializer):
     username = serializers.CharField(max_length=150)
